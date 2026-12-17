@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Códice Tenno — Rutina Diaria y Semanal de Warframe</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #07090e;
+      --bg-card: #101521;
+      --bg-card-hover: #151c2c;
+      --gold: #d4af37;
+      --gold-bright: #f2d574;
+      --cyan-void: #38bdf8;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(ellipse at 15% 0%, rgba(212, 175, 55, 0.12) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 10%, rgba(56, 189, 248, 0.10) 0%, transparent 45%);
+      color: #e5e7eb;
+      min-height: 100vh;
+    }
+    .font-orokin {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.04em;
+    }
+    .orokin-border {
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(242, 213, 116, 0.08);
+    }
+    .orokin-card {
+      background: linear-gradient(145deg, rgba(16, 21, 33, 0.95), rgba(11, 15, 24, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+    .orokin-card:hover {
+      border-color: rgba(212, 175, 55, 0.45);
+      background: linear-gradient(145deg, rgba(21, 28, 44, 0.96), rgba(13, 18, 29, 0.98));
+    }
+    .orokin-card.completed {
+      opacity: 0.62;
+      border-color: rgba(56, 189, 248, 0.2);
+    }
+    .orokin-card.completed .task-title {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.08));
+      border-color: rgba(242, 213, 116, 0.65);
+      color: #f2d574;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.16);
+    }
+    .gold-progress {
+      background: linear-gradient(90deg, #b8891f, #f2d574, #38bdf8);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <div class="max-w-5xl mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+
+    <!-- Header Orokin -->
+    <header class="orokin-border rounded-2xl bg-[#0c101a]/90 p-5 sm:p-6 relative overflow-hidden">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-400/35 flex items-center justify-center shrink-0 mt-0.5">
+            <!-- Símbolo geométrico Orokin -->
+            <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M12 2L15.5 8.5L22 12L15.5 15.5L12 22L8.5 15.5L2 12L8.5 8.5L12 2Z" />
+              <circle cx="12" cy="12" r="2.6" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-amber-400/90 font-semibold">Códice de Operaciones Tenno</p>
+            <h1 class="font-orokin text-xl sm:text-2xl font-bold text-slate-100 mt-0.5">Rutina Diaria y Semanal</h1>
+          </div>
+        </div>
+
+        <!-- Reinicios UTC -->
+        <div class="flex flex-wrap gap-2.5">
+          <div class="px-3 py-2 rounded-xl bg-sky-950/40 border border-sky-400/25 flex items-center gap-2">
+            <i data-lucide="sun" class="w-4 h-4 text-sky-400 shrink-0"></i>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-sky-300/80">Reinicio Diario</div>
+              <div id="daily-countdown" class="text-xs font-semibold text-sky-100 tabular-nums">--h --m</div>
+            </div>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-amber-950/35 border border-amber-400/25 flex items-center gap-2">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-300 shrink-0"></i>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-amber-300/80">Reinicio Semanal</div>
+              <div id="weekly-countdown" class="text-xs font-semibold text-amber-100 tabular-nums">--d --h</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de progreso global -->
+      <div class="mt-5 pt-4 border-t border-amber-500/15">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="text-slate-300 font-medium">Progreso total de la rutina</span>
+          <span id="overall-progress-text" class="text-amber-300 font-semibold tabular-nums">0 / 0 (0%)</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+          <div id="overall-progress-bar" class="gold-progress h-full rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Resumen por categoría -->
+    <section id="stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
+
+    <!-- Controles: Pestañas, búsqueda y acciones -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2" id="category-tabs"></div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar misión, planeta, Warframe o recompensa..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0e131f] border border-slate-700/70 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/70 focus:ring-1 focus:ring-amber-400/30"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggle-hide-done" type="button" class="px-3 py-2 rounded-xl bg-[#101521] border border-slate-700/70 text-xs font-medium text-slate-300 hover:border-amber-400/50 hover:text-amber-200 flex items-center gap-1.5 transition">
+            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+            <span id="hide-done-label">Ocultar hechas</span>
+          </button>
+          <button id="reset-daily-btn" type="button" class="px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-500/30 text-xs font-medium text-sky-200 hover:bg-sky-900/50 flex items-center gap-1.5 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reiniciar diarias</span>
+          </button>
+          <button id="reset-weekly-btn" type="button" class="px-3 py-2 rounded-xl bg-amber-950/45 border border-amber-500/30 text-xs font-medium text-amber-200 hover:bg-amber-900/50 flex items-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Reiniciar semanales</span>
+          </button>
+          <button id="open-add-modal-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/55 text-xs font-semibold text-amber-200 hover:bg-amber-500/30 flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Nueva tarea</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de tarjetas -->
+    <main id="tasks-container" class="space-y-3 pb-10"></main>
+  </div>
+
+  <!-- Modal para agregar tarea -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="orokin-border bg-[#0f1420] rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-orokin text-lg font-bold text-amber-300">Agregar tarea a la rutina</h2>
+        <button id="close-add-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="add-task-form" class="space-y-3.5">
+        <div>
+          <label for="new-task-title" class="block text-xs font-medium text-slate-300 mb-1">Nombre de la tarea</label>
+          <input id="new-task-title" type="text" required placeholder="Ej. Caza de Eidolones en Cetus" class="w-full px-3.5 py-2 rounded-xl bg-[#090c14] border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label for="new-task-category" class="block text-xs font-medium text-slate-300 mb-1">Categoría</label>
+          <select id="new-task-category" class="w-full px-3.5 py-2 rounded-xl bg-[#090c14] border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+            <option value="Misiones diarias">Misiones diarias</option>
+            <option value="Misiones semanales">Misiones semanales</option>
+            <option value="Tiendas y canjes">Tiendas y canjes</option>
+            <option value="Sindicatos">Sindicatos</option>
+          </select>
+        </div>
+        <div>
+          <label for="new-task-desc" class="block text-xs font-medium text-slate-300 mb-1">Descripción breve</label>
+          <textarea id="new-task-desc" rows="2" required placeholder="Qué tienes que hacer o qué recompensa buscas..." class="w-full px-3.5 py-2 rounded-xl bg-[#090c14] border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-amber-400"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancel-add-modal-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-medium text-slate-300 hover:bg-slate-800">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400">Guardar tarea</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de confirmación -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/50 text-xs font-medium text-amber-200 shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'warframe_codice_rutina_v1';
+
+    const DEFAULT_TASKS = [
+      { id: 'diaria-reliquias', label: 'Abrir Reliquias del Vacío', category: 'Misiones diarias', checked: false, desc: 'Completa misiones de Fisura del Vacío (normal o Camino de Acero) para abrir reliquias y conseguir partes Prime, Ducados y Vestigios del Vacío.' },
+      { id: 'diaria-esencia-acero', label: 'Incursiones del Camino de Acero (5 Esencia de Acero)', category: 'Misiones diarias', checked: false, desc: 'Completa las misiones diarias de Incursión del Camino de Acero en Navegación para ganar 5 de Esencia de Acero garantizada por cada una.' },
+      { id: 'duviri-abrazaderas', label: 'Abrazaderas de Pathos — Mundo abierto de Duviri', category: 'Misiones diarias', checked: false, desc: 'Completa misiones en el mundo abierto de Duviri y derrota al Orowyrm para farmear Abrazaderas de Pathos.' },
+      { id: 'zariman-cascada', label: 'Cascada del Vacío (Camino de Acero) — Zariman', category: 'Misiones diarias', checked: false, desc: 'Juega misiones de Cascada del Vacío en Camino de Acero en la Zariman para farmear Arcanos.' },
+      { id: 'zariman-plumas-xaku', label: 'Plumas del Vacío en contratos (Xaku Prime) — Zariman', category: 'Misiones diarias', checked: false, desc: 'Completa contratos en la Zariman usando a Xaku Prime para romper contenedores y farmear Plumas del Vacío.' },
+      { id: 'hollvania-creditos-chroma', label: 'Créditos en Cosecha de Legacito (Chroma Prime) — Höllvania', category: 'Misiones diarias', checked: false, desc: 'Haz Cosecha de Legacito en modo normal en Höllvania con Chroma Prime para farmear créditos.' },
+      { id: 'contratos-narmer', label: 'Contratos de Narmer (Cetus y Fortuna)', category: 'Misiones diarias', checked: false, desc: 'Completa contratos de Narmer en las Llanuras de Eidolon (Cetus) y los Valles del Orbe (Fortuna) para farmear recursos e Isoplastos de Narmer (2,000 de reputación cada uno).' },
+      { id: 'deimos-contratos-madre', label: 'Contratos de Madre (Deimos)', category: 'Misiones diarias', checked: false, desc: 'Completa contratos con Madre en Deriva Cambion para farmear Símbolos de Madre y canjearlos por reputación Entrati o Símbolos de Abuela.' },
+      { id: 'deimos-bovedas-loid', label: 'Bóvedas de Aislamiento de Loid (Deimos)', category: 'Misiones diarias', checked: false, desc: 'Completa las misiones de Bóveda de Aislamiento en Deriva Cambion para derrotar Necramechs y farmear Matrices Orokin para Loid.' },
+      { id: 'tau-fisuras-omnia', label: 'Fisuras Omnia en Tau (Fornax y Perita)', category: 'Misiones diarias', checked: false, desc: 'Abre reliquias en las Fisuras Omnia activas de Supervivencia/Cascada (Fornax) o Cosecha/Convoy (Perita) mientras farmeas recursos de Tau.' },
+      { id: 'tau-lashali', label: 'Farmeo de Lashali destilado (Perita, Tau)', category: 'Misiones diarias', checked: false, desc: 'Haz misiones en Perita para conseguir Lashali destilado y poder comprar los paquetes semanales de Aya de Catulast.' },
+      { id: 'tau-nightwalks', label: 'Recorridos nocturnos y contratos (Fornax, Tau)', category: 'Misiones diarias', checked: false, desc: 'Explora los Nightwalks y haz contratos en Fornax para recoger Cartas Portau y avanzar en los desafíos de The Fornax Ante.' },
+
+      { id: 'arconte', label: 'Cacería de Arconte', category: 'Misiones semanales', checked: true, desc: 'Completa las 3 misiones en Navegación para conseguir 1 Fragmento de Arconte garantizado (con probabilidad de ser Tauforjado).' },
+      { id: 'arquimedea-profunda', label: 'Arquimedea Profunda (Élite) — Deimos', category: 'Misiones semanales', checked: false, desc: 'Habla con Necraloid en el Sanctum Anatomica y completa las 3 misiones (usa 2 pulsos de búsqueda) para obtener Fragmentos de Arconte y Arcanos.' },
+      { id: 'arquimedea-temporal', label: 'Arquimedea Temporal (Élite) — Höllvania', category: 'Misiones semanales', checked: true, desc: 'Habla con Kaya Velasco en el Centro Comercial de Höllvania y supera las 3 misiones contra Scaldra y Techrot (usa 2 pulsos de búsqueda).' },
+      { id: 'netraceldas', label: 'Netraceldas — Deimos', category: 'Misiones semanales', checked: true, desc: 'Gasta los pulsos de búsqueda semanales restantes (5 en total compartidos con las Arquimedeas) para conseguir Fragmentos de Arconte y Arcanos.' },
+      { id: 'circuito', label: 'El Circuito (Normal y Camino de Acero) — Duviri', category: 'Misiones semanales', checked: false, desc: 'Juega en modo normal para desbloquear planos de Warframes o en Camino de Acero para conseguir Adaptadores Incarnon, Agrietados y Kuva.' },
+      { id: 'calendario-hex', label: 'Calendario de 1999 (Los Hex) — Pom-2', category: 'Misiones semanales', checked: false, desc: 'Completa los desafíos estacionales en Höllvania desde la Pom-2 para reclamar Fragmentos de Arconte, Formas, Reactores/Catalizadores y mejoras de los Hex.' },
+      { id: 'descendia', label: 'Descendia (Normal / Camino de Acero)', category: 'Misiones semanales', checked: false, desc: 'Supera los pisos de la rotación semanal para reclamar recompensas rotativas como Arcanos, Adaptadores y Reactores o Catalizadores.' },
+      { id: 'onda-nocturna', label: 'Onda Nocturna (Nightwave)', category: 'Misiones semanales', checked: false, desc: 'Completa los desafíos semanales y de élite para subir de rango y ganar Respeto para la tienda.' },
+      { id: 'kahl', label: 'Acabar con Narmer (Kahl-175)', category: 'Misiones semanales', checked: false, desc: 'Completa la misión semanal en el Campamento del Viajero para ganar Stock y comprar Mods de Arconte o planos con Chipper.' },
+      { id: 'maroo', label: 'Búsqueda de Tesoros Ayatan (Maroo)', category: 'Misiones semanales', checked: false, desc: 'Habla con Maroo en su Bazar (Marte) y completa la prueba del Vacío para obtener una Escultura Ayatan.' },
+      { id: 'clem', label: 'Ayuda a Clem', category: 'Misiones semanales', checked: true, desc: 'Habla con Darvo en cualquier Repetidor y completa la misión de 10 minutos para conseguir un plano de Espectro de Clem.' },
+
+      { id: 'pajaro-3', label: 'Fragmento de Arconte de Pájaro-3 (Deimos)', category: 'Tiendas y canjes', checked: true, desc: 'Visita a Pájaro-3 en el Sanctum Anatomica y compra su Fragmento de Arconte semanal a cambio de 30,000 de reputación Cavia.' },
+      { id: 'palladino', label: 'Palladino (Vigilia de Hierro, Tierra)', category: 'Tiendas y canjes', checked: true, desc: 'Canjea Fragmentos de Agrietado por 2 Mods Agrietados velados, 35,000 de Kuva y Créditos.' },
+      { id: 'teshin', label: 'Honores del Camino de Acero (Teshin)', category: 'Tiendas y canjes', checked: true, desc: 'Visita a Teshin en cualquier Repetidor para comprar la oferta semanal con Esencia de Acero (Forma Umbra, 30,000 Endo, 50,000 Kuva o Pack de 3 Formas).' },
+      { id: 'yonta', label: 'Arquimediana Yonta (Crisálida del Zariman)', category: 'Tiendas y canjes', checked: true, desc: 'Canjea 5 Plumas del Vacío por 35,000 de Kuva semanales.' },
+      { id: 'eleanor-coda', label: 'Armas Coda (Eleanor — Höllvania)', category: 'Tiendas y canjes', checked: false, desc: 'Revisa la rotación de armas Coda con Eleanor en el Centro Comercial de Höllvania.' },
+      { id: 'tau-catulast-aya', label: 'Paquetes de Aya de Catulast (Perita, Tau)', category: 'Tiendas y canjes', checked: false, desc: 'Compra los 3 paquetes semanales de Aya (5, 10 y 15) con Catulast en el Oasis Sembramundos a cambio de Lashali destilado.' },
+      { id: 'tau-natahgasa', label: 'Tienda semanal de Natahgasa (Fornax, Tau)', category: 'Tiendas y canjes', checked: false, desc: 'Revisa las recompensas rotativas semanales de Natahgasa en Fornax (se desbloquea en Rango 5 con la Alianza de Fornax).' },
+      { id: 'tau-garvon-portau', label: 'Cartas Portau de Garvon (Salón de la Última Flor, Fornax)', category: 'Tiendas y canjes', checked: false, desc: 'Intercambia recursos de Fornax con Garvon por Cartas Portau (1 compra por carta en cada rotación de tienda).' },
+
+      { id: 'sindicatos-principales', label: 'Sindicatos principales (Nave / Repetidores)', category: 'Sindicatos', checked: false, desc: 'Completa el límite diario con tu juramento o entrega medallones para reclamar Packs de Reliquias y Mods de Aumento.' },
+      { id: 'ostronitas', label: 'Ostronitas y Los Raquis (Cetus, Tierra)', category: 'Sindicatos', checked: false, desc: 'Haz contratos con Konzu o entrega peces/gemas para reclamar reputación, piezas de Zaw, Arcanos y Packs de Reliquias.' },
+      { id: 'solaris', label: 'Solaris Unido y Vox Solaris (Fortuna, Venus)', category: 'Sindicatos', checked: false, desc: 'Completa contratos o entrega bonos de deuda y toroides para reclamar reputación, piezas de Kitgun, Arcanos y Packs de Reliquias.' },
+      { id: 'entrati', label: 'Familia Entrati y Necraloid (Deimos)', category: 'Sindicatos', checked: false, desc: 'Canjea símbolos familiares con Abuela para reclamar reputación, Packs de Reliquias y mejoras de Necramech.' },
+      { id: 'inquebrantables', label: 'Los Inquebrantables (Zariman)', category: 'Sindicatos', checked: false, desc: 'Haz contratos y entrega Plumas del Vacío a Yonta para reclamar reputación y Arcanos.' },
+      { id: 'cavia', label: 'Cavia (Sanctum Anatomica, Deimos)', category: 'Sindicatos', checked: false, desc: 'Completa contratos de Fibonacci o entrega Voca para mantener reputación disponible y comprar el Fragmento de Arconte semanal de Pájaro-3.' },
+      { id: 'hex', label: 'Los Hex (Höllvania, 1999)', category: 'Sindicatos', checked: false, desc: 'Completa contratos en 1999 y entrega tesoros de los Hex a Lettie para subir reputación y canjear Arcanos.' },
+      { id: 'tau-fornax-alliance', label: 'Alianza de Fornax (Fornax, Tau)', category: 'Sindicatos', checked: false, desc: 'Haz contratos en Salón de la Última Flor, Colector 90-BF o Elder Rustgarden y entrega Cartas Portau a Garvon para subir reputación y conseguir nuevos arcanos.' },
+      { id: 'tau-cleaving-glaive', label: 'Glaive Cortante (Oasis Sembramundos, Perita)', category: 'Sindicatos', checked: false, desc: 'Completa misiones en Perita y sube reputación con el Jefe Neressh y Catulast en el Oasis Sembramundos.' }
+    ];
+
+    const CATEGORY_META = {
+      'Misiones diarias': { icon: 'sun', accent: 'text-sky-300', border: 'border-sky-400/30', badge: 'bg-sky-500/15 text-sky-300 border-sky-400/30' },
+      'Misiones semanales': { icon: 'swords', accent: 'text-amber-300', border: 'border-amber-400/30', badge: 'bg-amber-500/15 text-amber-300 border-amber-400/30' },
+      'Tiendas y canjes': { icon: 'gem', accent: 'text-emerald-300', border: 'border-emerald-400/30', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' },
+      'Sindicatos': { icon: 'shield', accent: 'text-violet-300', border: 'border-violet-400/30', badge: 'bg-violet-500/15 text-violet-300 border-violet-400/30' }
+    };
+
+    const CATEGORIES = ['Todas', 'Misiones diarias', 'Misiones semanales', 'Tiendas y canjes', 'Sindicatos'];
+
+    let state = {
+      tasks: loadTasks(),
+      activeCategory: 'Todas',
+      search: '',
+      hideCompleted: false
+    };
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    }
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function updateCountdowns() {
+      const now = new Date();
+      // Próximo reinicio diario: 00:00 UTC
+      const nextDaily = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
+      const diffD = Math.max(0, nextDaily - now);
+      const dHours = Math.floor(diffD / 3600000);
+      const dMins = Math.floor((diffD % 3600000) / 60000);
+      document.getElementById('daily-countdown').textContent = `${dHours}h ${dMins}m`;
+
+      // Próximo reinicio semanal: Lunes 00:00 UTC
+      const dayOfWeek = now.getUTCDay(); // 0=Dom, 1=Lun
+      const daysUntilMon = dayOfWeek === 0 ? 1 : (8 - dayOfWeek);
+      const nextWeekly = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntilMon, 0, 0, 0));
+      const diffW = Math.max(0, nextWeekly - now);
+      const wDays = Math.floor(diffW / 86400000);
+      const wHours = Math.floor((diffW % 86400000) / 3600000);
+      document.getElementById('weekly-countdown').textContent = `${wDays}d ${wHours}h`;
+    }
+
+    function renderStats() {
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.checked).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('overall-progress-text').textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+
+      const grid = document.getElementById('stats-grid');
+      grid.innerHTML = Object.keys(CATEGORY_META).map(cat => {
+        const meta = CATEGORY_META[cat];
+        const list = state.tasks.filter(t => t.category === cat);
+        const catDone = list.filter(t => t.checked).length;
+        const catTotal = list.length;
+        const catPct = catTotal > 0 ? Math.round((catDone / catTotal) * 100) : 0;
+        return `
+          <button type="button" data-stat-cat="${cat}" class="text-left orokin-card rounded-xl p-3.5 hover:scale-[1.01] transition cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-300 truncate pr-2">${cat}</span>
+              <i data-lucide="${meta.icon}" class="w-4 h-4 ${meta.accent} shrink-0"></i>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-lg font-bold text-slate-100 tabular-nums">${catDone}<span class="text-xs font-normal text-slate-400">/${catTotal}</span></span>
+              <span class="text-[11px] font-semibold ${meta.accent} tabular-nums">${catPct}%</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-stat-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.getAttribute('data-stat-cat');
+          render();
+        });
+      });
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById('category-tabs');
+      tabsEl.innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.activeCategory === cat;
+        const count = cat === 'Todas'
+          ? state.tasks.length
+          : state.tasks.filter(t => t.category === cat).length;
+        return `
+          <button type="button" data-tab="${cat}" class="tab-btn ${isActive ? 'active' : 'bg-[#0e131f] border-slate-700/70 text-slate-300 hover:border-amber-400/40'} border px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+            <span>${cat}</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-black/40 text-[10px] tabular-nums">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      tabsEl.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.getAttribute('data-tab');
+          render();
+        });
+      });
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('tasks-container');
+      const query = state.search.trim().toLowerCase();
+
+      const filtered = state.tasks.filter(t => {
+        if (state.activeCategory !== 'Todas' && t.category !== state.activeCategory) return false;
+        if (state.hideCompleted && t.checked) return false;
+        if (query) {
+          const hay = `${t.label} ${t.desc} ${t.category}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="orokin-border rounded-2xl p-8 text-center bg-[#0c101a]/70">
+            <i data-lucide="sparkles" class="w-8 h-8 text-amber-400/60 mx-auto mb-2"></i>
+            <p class="text-sm font-medium text-slate-300">No hay tareas visibles con estos filtros.</p>
+            <p class="text-xs text-slate-500 mt-1">Prueba cambiando de pestaña, limpiando la búsqueda o mostrando las completadas.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(task => {
+        const meta = CATEGORY_META[task.category] || CATEGORY_META['Misiones semanales'];
+        return `
+          <div class="orokin-card ${task.checked ? 'completed' : ''} rounded-xl p-4 flex items-start gap-3.5">
+            <button type="button" data-toggle-id="${task.id}" aria-label="Marcar ${task.label}" class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition ${task.checked ? 'bg-amber-400 border-amber-300 text-slate-950' : 'bg-[#090c14] border-amber-500/40 hover:border-amber-300 text-transparent'}">
+              <i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i>
+            </button>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h3 class="task-title text-sm sm:text-[15px] font-semibold text-slate-100 leading-snug">${escapeHtml(task.label)}</h3>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${meta.badge}">${escapeHtml(task.category)}</span>
+              </div>
+              <p class="text-xs sm:text-[13px] text-slate-400 leading-relaxed">${escapeHtml(task.desc)}</p>
+            </div>
+
+            ${task.custom ? `
+              <button type="button" data-delete-id="${task.id}" title="Eliminar tarea personalizada" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/30 transition shrink-0">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-toggle-id');
+          const item = state.tasks.find(t => t.id === id);
+          if (item) {
+            item.checked = !item.checked;
+            saveTasks();
+            render();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-delete-id');
+          state.tasks = state.tasks.filter(t => t.id !== id);
+          saveTasks();
+          showToast('Tarea eliminada');
+          render();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      renderStats();
+      renderTabs();
+      renderTasks();
+      const hideBtn = document.getElementById('toggle-hide-done');
+      const hideLabel = document.getElementById('hide-done-label');
+      hideLabel.textContent = state.hideCompleted ? 'Mostrar hechas' : 'Ocultar hechas';
+      hideBtn.classList.toggle('border-amber-400/60', state.hideCompleted);
+      hideBtn.classList.toggle('text-amber-200', state.hideCompleted);
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // Event listeners
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderTasks();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+
+    document.getElementById('toggle-hide-done').addEventListener('click', () => {
+      state.hideCompleted = !state.hideCompleted;
+      render();
+    });
+
+    document.getElementById('reset-daily-btn').addEventListener('click', () => {
+      state.tasks.forEach(t => {
+        if (t.category === 'Misiones diarias') t.checked = false;
+      });
+      saveTasks();
+      showToast('Misiones diarias reiniciadas');
+      render();
+    });
+
+    document.getElementById('reset-weekly-btn').addEventListener('click', () => {
+      state.tasks.forEach(t => {
+        if (t.category === 'Misiones semanales' || t.category === 'Tiendas y canjes') t.checked = false;
+      });
+      saveTasks();
+      showToast('Misiones semanales y canjes reiniciados');
+      render();
+    });
+
+    const modal = document.getElementById('add-modal');
+    function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('new-task-title').focus();
+    }
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('add-task-form').reset();
+    }
+
+    document.getElementById('open-add-modal-btn').addEventListener('click', openModal);
+    document.getElementById('close-add-modal-btn').addEventListener('click', closeModal);
+    document.getElementById('cancel-add-modal-btn').addEventListener('click', closeModal);
+
+    document.getElementById('add-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('new-task-title').value.trim();
+      const category = document.getElementById('new-task-category').value;
+      const desc = document.getElementById('new-task-desc').value.trim();
+      if (!title || !desc) return;
+
+      state.tasks.unshift({
+        id: 'custom-' + Date.now(),
+        label: title,
+        category,
+        checked: false,
+        desc,
+        custom: true
+      });
+      saveTasks();
+      closeModal();
+      state.activeCategory = category;
+      showToast('Tarea agregada a tu rutina');
+      render();
+    });
+
+    updateCountdowns();
+    setInterval(updateCountdowns, 60000);
+    render();
+  </script>
+</body>
+</html>
